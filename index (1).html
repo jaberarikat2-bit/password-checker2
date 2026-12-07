@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة فحص وتوليد كلمات المرور الآمنة</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #1e293b; padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #38bdf8; margin-bottom: 20px; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; box-sizing: border-box; margin-bottom: 10px; }
+        .bar-bg { background: #334155; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+        .bar-fill { height: 100%; width: 0%; transition: 0.3s; }
+        .status { font-size: 14px; margin-bottom: 20px; font-weight: bold; }
+        button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+        button:hover { background: #0369a1; }
+        .ad-space { background: #0f172a; border: 1px dashed #475569; padding: 15px; text-align: center; color: #94a3b8; font-size: 13px; margin-top: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔒 فاحص ومولّد كلمات المرور</h2>
+    
+    <input type="text" id="passInput" placeholder="اكتب كلمة المرور لفحص قوتها..." oninput="checkStrength()">
+    <div class="bar-bg"><div id="strengthBar" class="bar-fill"></div></div>
+    <div id="statusText" class="status">أدخل كلمة مرور للبدء</div>
+
+    <button onclick="generatePassword()">توليد كلمة مرور قوية تلقائياً</button>
+    <button onclick="copyPassword()" style="background: #10b981;">نسخ كلمة المرور</button>
+
+    <div class="ad-space">مساحة إعلانية (مكان كود إعلانات AdSense)</div>
+</div>
+
+<script>
+    function checkStrength() {
+        const pass = document.getElementById('passInput').value;
+        const bar = document.getElementById('strengthBar');
+        const text = document.getElementById('statusText');
+        let score = 0;
+
+        if (pass.length >= 8) score++;
+        if (pass.length >= 12) score++;
+        if (/[A-Z]/.test(pass)) score++;
+        if (/[0-9]/.test(pass)) score++;
+        if (/[^A-Za-z0-9]/.test(pass)) score++;
+
+        const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+        const labels = ['ضعيفة جداً ❌', 'ضعيفة ⚠️', 'متوسطة 🟡', 'قوية ✅', 'خارقة 🛡️'];
+
+        if (pass.length === 0) {
+            bar.style.width = '0%';
+            text.innerText = 'أدخل كلمة مرور للبدء';
+            text.style.color = '#f8fafc';
+        } else {
+            const idx = Math.min(score, 4);
+            bar.style.width = ((idx + 1) * 20) + '%';
+            bar.style.background = colors[idx];
+            text.innerText = 'القوة: ' + labels[idx];
+            text.style.color = colors[idx];
+        }
+    }
+
+    function generatePassword() {
+        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
+        let password = "";
+        for (let i = 0; i < 16; i++) {
+            password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('passInput').value = password;
+        checkStrength();
+    }
+
+    function copyPassword() {
+        const input = document.getElementById('passInput');
+        if (!input.value) return;
+        input.select();
+        navigator.clipboard.writeText(input.value);
+        alert("تم نسخ كلمة المرور بنجاح!");
+    }
+</script>
+
+</body>
+</html>
